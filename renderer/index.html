@@ -14,6 +14,7 @@
     <button data-tab="konto" class="on">Konto</button>
     <button data-tab="scanner">Scanner</button>
     <button data-tab="rorelser">Rörelser</button>
+    <button data-tab="backtest">Backtest</button>
     <button data-tab="ai">AI-förslag</button>
     <button data-tab="plan">Planera &amp; testa</button>
     <button data-tab="investerare">Investerare</button>
@@ -45,6 +46,27 @@
     <div class="warn">Stora rörelser betyder inte att aktien fortsätter åt samma håll. Ofta har nyheten redan prissatts, och filtren på pris och omsättning håller bort de minsta och mest riskfyllda bolagen. Klicka på en rad för att planera en affär.</div>
     <h3>Störst uppgång</h3><div id="m-up"></div>
     <h3>Störst nedgång</h3><div id="m-down"></div>
+  </section>
+
+  <section id="backtest" hidden>
+    <p>Provar en EMA-korsningsstrategi (endast köp) på historiska dagskurser för flera aktier. Köp sker på nästa dags öppning, stopp och mål sätts från ATR, och risken per affär är en procent av kapitalet. Slippage räknas in.</p>
+    <div class="grid">
+      <label>Snabb EMA <input id="b-fast" type="number" min="2" max="100" value="9"></label>
+      <label>Långsam EMA <input id="b-slow" type="number" min="3" max="250" value="21"></label>
+      <label>Stopp (x ATR) <input id="b-stop" type="number" step="0.1" value="2"></label>
+      <label>Vinst/risk <input id="b-rr" type="number" step="0.1" value="2"></label>
+      <label>Risk per affär (%) <input id="b-risk" type="number" step="0.1" max="2" value="1"></label>
+      <label>Slippage per sida (1/100 %) <input id="b-slip" type="number" step="1" value="5"></label>
+      <label>År bakåt <input id="b-years" type="number" min="1" max="10" value="3"></label>
+    </div>
+    <div class="row">
+      <label class="inl"><input id="b-cross" type="checkbox" checked> Sälj vid nedåtkorsning</label>
+      <label class="inl"><input id="b-trend" type="checkbox"> Köp bara över EMA 200</label>
+    </div>
+    <label>Aktier (kommaseparerade, högst 150) <textarea id="b-syms" rows="4"></textarea></label>
+    <button id="b-go">Kör backtest</button> <span id="b-status"></span>
+    <div class="warn">Backtestet använder dagens stora bolag, som alltså har överlevt. Det gör resultaten finare än de skulle ha varit i verkligheten. Dagsstaplar döljer vad som hände under dagen, och luckor över natten kan ge större förluster än stoppen antyder. Se framför allt om den <b>sista delen</b> klarar sig lika bra som den första.</div>
+    <div id="b-res"></div>
   </section>
 
   <section id="ai" hidden>

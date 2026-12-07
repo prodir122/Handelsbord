@@ -27,3 +27,6 @@ tr.click{cursor:pointer}tr.click:hover{background:#ffe9df}
 #msg.err{background:var(--bad)}
 canvas{max-width:100%;border:2px solid var(--line);background:#fff;margin-top:12px}
 .warn{background:#fff3cd;border:2px solid #b8860b;padding:8px 12px;margin:8px 0}
+
+textarea{width:100%;font:inherit;border:2px solid var(--line);border-radius:6px;padding:6px 10px;background:#fff}
+label.inl{flex-direction:row;align-items:center;gap:6px}

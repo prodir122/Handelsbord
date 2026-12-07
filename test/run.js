@@ -148,3 +148,48 @@ assert.strictEqual(analyze('LOW', flat.map(b => ({ ...b, c: 2, h: 2.1, l: 1.9 })
   assert.throws(() => mv.rank(list, { period: 'x' }));
   console.log('Rörelsetest OK');
 })();
+
+// Backtest-motorn
+(() => {
+  const { runSymbol, backtest } = require('../lib/backtest');
+  const { ema } = require('../lib/indicators');
+  // EMA: samma som SMA-seedad definition
+  assert.deepStrictEqual(ema([1, 2, 3, 4], 2).map(x => x && +x.toFixed(4)), [null, 1.5, 2.5, 3.5]);
+  const day = i => new Date(Date.UTC(2024, 0, 1) + i * 86400e3).toISOString();
+  const bar = (i, o, h, l, c) => ({ t: day(i), o, h, l, c, v: 1e6 });
+  // Konstruerad serie: lång nedgång, sedan stark uppgång (ger uppåtkorsning), sedan fall
+  const closes = [];
+  for (let i = 0; i < 60; i++) closes.push(100 - i * 0.3);
+  for (let i = 0; i < 40; i++) closes.push(82 + i * 0.8);
+  for (let i = 0; i < 40; i++) closes.push(114 - i * 1.5);
+  const bars = closes.map((c, i) => bar(i, c, c + 1, c - 1, c));
+  const r = runSymbol('X', bars, { fast: 5, slow: 15, atrLen: 10, stopAtr: 2, rr: 3, slippageBps: 0, exitOnCross: true });
+  assert.ok(r.trades.length >= 1, 'minst en affär');
+  // Ingen framtidsblick: första köpet sker på en stapel EFTER signalen, till den stapelns öppning
+  const t = r.trades[0]; const ei = bars.findIndex(b => b.t === t.entryDate);
+  assert.ok(ei > 60, 'köp först efter uppåtvändningen');
+  // Slippage och kostnad ska minska utfallet
+  const rc = runSymbol('X', bars, { fast: 5, slow: 15, atrLen: 10, stopAtr: 2, rr: 3, slippageBps: 50, exitOnCross: true });
+  assert.ok(rc.ret < r.ret, 'slippage ger sämre resultat');
+  // Lucka under stoppet fylls på öppningskursen, inte på stoppnivån, och R blir sämre än -1
+  const g = closes.slice(0, 100).map((c, i) => bar(i, c, c + 1, c - 1, c));
+  const sig = runSymbol('G', g, { fast: 5, slow: 15, atrLen: 10, stopAtr: 1, rr: 5, slippageBps: 0, exitOnCross: false });
+  if (sig.trades.length) { const idx = g.findIndex(b => b.t === sig.trades[0].entryDate); g[idx + 2] = bar(idx + 2, g[idx].o * 0.7, g[idx].o * 0.71, g[idx].o * 0.69, g[idx].o * 0.7);
+    const gap = runSymbol('G', g.slice(0, idx + 5), { fast: 5, slow: 15, atrLen: 10, stopAtr: 1, rr: 5, slippageBps: 0, exitOnCross: false });
+    assert.ok(gap.trades[0].reason === 'stop-gap' && gap.trades[0].r < -1, 'gap: ' + JSON.stringify(gap.trades[0])); }
+  // Sammanställning och uppdelning
+  const bt = backtest({ A: bars, B: bars }, { fast: 5, slow: 15, atrLen: 10, slippageBps: 0 });
+  assert.strictEqual(bt.symbols, 2); assert.strictEqual(bt.all.n, bt.first.n + bt.last.n);
+  assert.strictEqual(backtest({ SHORT: bars.slice(0, 20) }, {}).symbols, 0);
+  console.log('Backtesttest OK');
+})();
+
+// Börstid
+(() => {
+  const { barsLeftToday } = require('../lib/market');
+  assert.strictEqual(barsLeftToday(new Date('2026-12-07T20:00:00Z')), 12);   // 15:00 NY => 60 min kvar = 12 staplar
+  assert.strictEqual(barsLeftToday(new Date('2026-12-07T14:30:00Z')), 78);   // 09:30 NY => hel dag
+  assert.strictEqual(barsLeftToday(new Date('2026-12-07T22:00:00Z')), 78);   // 17:00 NY, stängt
+  assert.strictEqual(barsLeftToday(new Date('2026-12-05T17:00:00Z')), 78);   // lördag
+  console.log('Börstidstest OK');
+})();

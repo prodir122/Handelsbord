@@ -116,6 +116,39 @@ $('runscan').addEventListener('click', async () => {
     }));
 });
 
+// Backtest
+const DEFAULT_TICKERS = 'AAPL MSFT NVDA AMZN GOOGL META TSLA AVGO JPM V MA UNH XOM JNJ WMT PG HD COST ORCL BAC KO PEP ABBV MRK CVX LLY CRM AMD NFLX ADBE TMO MCD CSCO ACN LIN ABT WFC DIS INTC QCOM TXN IBM CAT GE AMGN HON UNP LOW NEE PM RTX SPGI BA GS MS BLK SBUX DE T VZ PFE MMM C AXP NKE MDLZ GILD ADP BKNG CVS MO CB SO DUK USB TGT LMT COP SLB MU PYPL UBER SHOP ISRG NOW INTU AMAT LRCX KLAC MRVL PANW SNPS CDNS MAR HCA ZTS EL F GM'.split(' ').join(', ');
+$('b-syms').value = DEFAULT_TICKERS;
+const fx = (v, d = 2) => v == null ? '–' : Number(v).toFixed(d).replace('.', ',');
+const pc1 = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1).replace('.', ',') + ' %';
+$('b-go').addEventListener('click', async () => {
+  $('b-status').textContent = 'Hämtar kurser och kör… första gången tar det en stund.';
+  const d = await call(window.api.backtest({
+    symbols: $('b-syms').value.split(/[\s,;]+/).filter(Boolean), years: $('b-years').value,
+    params: { fast: $('b-fast').value, slow: $('b-slow').value, stopAtr: $('b-stop').value, rr: $('b-rr').value, riskPct: $('b-risk').value, slippageBps: $('b-slip').value, exitOnCross: $('b-cross').checked, trendFilter: $('b-trend').checked },
+  }), $('b-go'));
+  $('b-status').textContent = '';
+  if (!d) return;
+  const row = (name, x) => ({ cells: x.n ? [{ v: name }, { v: x.n }, { v: pct(x.winRate) }, { v: fx(x.avgWinR) + ' R' }, { v: fx(x.avgLossR) + ' R' },
+    { v: (x.expectancyR >= 0 ? '+' : '') + fx(x.expectancyR) + ' R', cls: x.expectancyR >= 0 ? 'pos' : 'neg' }, { v: fx(x.profitFactor) }, { v: fx(x.avgDays, 1) + ' dagar' }] : [{ v: name }, { v: 0 }, { v: '–' }, { v: '–' }, { v: '–' }, { v: '–' }, { v: '–' }, { v: '–' }] });
+  const day = t => String(t).slice(0, 10);
+  const verdict = (d.first.n >= 30 && d.last.n >= 30)
+    ? (d.first.expectancyR > 0 && d.last.expectancyR <= 0 ? 'Strategin gick bra i första delen men inte i sista. Det är ett typiskt tecken på att den inte håller framåt.'
+      : d.last.expectancyR > 0 ? 'Sista delen har positivt förväntat värde per affär, vilket är en bättre signal. Kolla ändå att antalet affärer är stort och att det inte är några få aktier som drar upp resultatet.'
+      : 'Varken första eller sista delen visar något positivt förväntat värde.')
+    : 'För få affärer i någon av delarna för att dra några slutsatser.';
+  $('b-res').replaceChildren(
+    h('p', {}, `${d.symbols} av ${d.requested} aktier hade tillräckligt med historik. Period ${day(d.from)} till ${day(d.to)}. Delningen mellan första och sista delen sker ${day(d.cutDate)}.`),
+    table(['Del', 'Affärer', 'Vinstchans', 'Snittvinst', 'Snittförlust', 'Förväntat per affär', 'Profit factor', 'Snitt tid'],
+      [row('Första 60 %', d.first), row('Sista 40 %', d.last), row('Hela perioden', d.all)].map(r => r)),
+    h('div', { class: 'warn' }, verdict),
+    h('div', { class: 'cards' }, ...[['Strategin, median per aktie', pc1(d.medianReturn)], ['Strategin, snitt per aktie', pc1(d.meanReturn)], ['Bara köpa och behålla, median', pc1(d.medianBuyHold)],
+      ['Bara köpa och behålla, snitt', pc1(d.meanBuyHold)], ['Aktier med vinst', pct(d.share)], ['Största nedgång, snitt', pct(d.avgMaxDD)]].map(([k, v]) => h('div', { class: 'card' }, k, h('b', {}, v)))),
+    h('p', {}, 'R betyder det man riskerar i en affär. +1 R är lika mycket vinst som den planerade förlusten. Köpa och behålla jämför mot att bara äga aktien hela tiden.'),
+    h('h3', {}, 'Bäst och sämst per aktie'),
+    table(['Ticker', 'Strategin', 'Köpa och behålla', 'Affärer', 'Största nedgång'], [...d.perSymbol.slice(0, 8), ...d.perSymbol.slice(-8)].map(p => ({ cells: [{ v: p.symbol }, { v: pc1(p.ret), cls: p.ret >= 0 ? 'pos' : 'neg' }, { v: pc1(p.buyHold) }, { v: p.trades }, { v: pct(p.maxDD) }] }))));
+});
+
 // Rörelser
 async function loadMovers(refresh) {
   $('m-status').textContent = 'Hämtar… första gången tar det några minuter.';

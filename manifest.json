@@ -1,5 +1,5 @@
 {
-  "version": "0.3.3",
+  "version": "0.4.0",
   "files": [
     {
       "path": "README.md",
@@ -15,7 +15,11 @@
     },
     {
       "path": "lib/api.js",
-      "sha256": "c5a4bc1471c419a527cdd264ee5d86e3e8ae11341152d19174678c81706616ad"
+      "sha256": "5bf53b26a704aac7142e0f91108e47b02d0d60f1321ed628d1734cf935dc2c20"
+    },
+    {
+      "path": "lib/backtest.js",
+      "sha256": "1f8604a0631d4637d6d440c0eaa77558a38ed9d384735ed579a297063e1c3834"
     },
     {
       "path": "lib/edgar.js",
@@ -27,7 +31,11 @@
     },
     {
       "path": "lib/indicators.js",
-      "sha256": "09f767d638b8e26b30cfb1ae619d7c5f1182163d08538d8dadb3bbabef45f9ae"
+      "sha256": "037a9d50097efbb43113f43bfee382c68b0205f04fd5d3e9b30d27201eefc09a"
+    },
+    {
+      "path": "lib/market.js",
+      "sha256": "993b26941a6288c37fc102911e42ae9edd63ccc6c3efaf3ab404e21ad376a823"
     },
     {
       "path": "lib/movers.js",
@@ -55,23 +63,23 @@
     },
     {
       "path": "package.json",
-      "sha256": "0039792522e3d9279b5b6e35b531fdcaec43be00dd7d5e47338c582c6aa6a471"
+      "sha256": "7791612d88f97752f1fbcd86abbc3f9ded93a5f060ef864029bdca54dac23c02"
     },
     {
       "path": "renderer/api.js",
-      "sha256": "5a36e783be5d45152e5a60959c46b18126065e0f130a729ecfabfbd782614f10"
+      "sha256": "b087f06628bc2383297294ec543eaae2609dc437d7edd4ee10c461c02a984040"
     },
     {
       "path": "renderer/app.js",
-      "sha256": "8c316c9c6a2b1cc2aea31c8383c210e698177f8bd12f5579d394ad359f81a6c0"
+      "sha256": "bf9cf52a2a15a4fdd68de9775cdcd3937c8d11eda25f7cdb6d151f6682c0ccab"
     },
     {
       "path": "renderer/index.html",
-      "sha256": "d182e3b4b913b3da8f43838f8b7d19d60bc8de959e2cd8fc3cad984f098ea068"
+      "sha256": "b4bb4bcb47678aeb75c6dcc09b5adbc75025aa144d3e6c1ec4f00edb1d9e61a6"
     },
     {
       "path": "renderer/style.css",
-      "sha256": "5be795a8a083e6a7a4ba4c88872725e6f774c5eed7586d9ff72a1c4252241b68"
+      "sha256": "ff3dd9a03cf0a9074986891bdbd462b69a1c2aa70cc83a46be1349eb1f3b1aa6"
     },
     {
       "path": "scripts/make-manifest.js",
@@ -91,7 +99,7 @@
     },
     {
       "path": "test/run.js",
-      "sha256": "626652262105cd30f3e7b10d0526ff68c573c5512d945a7ff58990bc1faf9c01"
+      "sha256": "130348fcb3674b348d76c7fc10f696390cdde9b282dcc0e5aedc7ac87672bbfa"
     }
   ]
 }
