@@ -64,21 +64,40 @@ async function pollLive() {
 $('p-sym').addEventListener('change', () => { if (liveTimer) pollLive(); });
 
 // Konto
-async function refreshAccount() {
-  const d = await call(window.api.account(), $('refresh'));
-  if (!d) return;
-  const a = d.account;
+function renderCards(a) {
   $('acct').replaceChildren(
     ...[['Totalt värde', money(a.equity)], ['Kontanter', money(a.cash)], ['Köpkraft', money(a.buying_power)]]
       .map(([k, v]) => h('div', { class: 'card' }, k, h('b', {}, v))));
-  $('positions').replaceChildren(d.positions.length ? table(['Ticker', 'Antal', 'Snittpris', 'Vinst/förlust'],
-    d.positions.map(p => ({ cells: [{ v: p.symbol }, { v: p.qty }, { v: money(p.avg_entry_price) }, { v: money(p.unrealized_pl), cls: p.unrealized_pl >= 0 ? 'pos' : 'neg' }] }))) : h('p', {}, 'Inga positioner.'));
+}
+const sg = (n, str) => (Number(n) >= 0 ? '+' : '') + str;
+function renderPositions(positions) {
+  const pc = v => (Number(v) * 100).toFixed(2).replace('.', ',') + ' %';
+  $('positions').replaceChildren(positions.length ? table(['Ticker', 'Antal', 'Snittpris', 'Aktuellt pris', 'Marknadsvärde', 'Vinst/förlust', 'Idag'],
+    positions.map(p => ({ cells: [{ v: p.symbol }, { v: p.qty }, { v: money(p.avg_entry_price) }, { v: money(p.current_price) }, { v: money(p.market_value) },
+      { v: `${sg(p.unrealized_pl, money(p.unrealized_pl))} (${sg(p.unrealized_plpc, pc(p.unrealized_plpc))})`, cls: p.unrealized_pl >= 0 ? 'pos' : 'neg' },
+      { v: sg(p.change_today, pc(p.change_today)), cls: p.change_today >= 0 ? 'pos' : 'neg' }] }))) : h('p', {}, 'Inga positioner.'),
+    h('p', {}, 'Live: uppdateras var 5:e sekund medan den här fliken är öppen. Senast ' + new Date().toLocaleTimeString('sv-SE') + '.'));
+}
+let keysOk = false, kontoBusy = false;
+async function refreshAccount() {
+  const d = await call(window.api.account(), $('refresh'));
+  if (!d) return;
+  keysOk = true;
+  renderCards(d.account);
+  renderPositions(d.positions);
   const flat = []; (function walk(o) { for (const x of o) { flat.push(x); if (x.legs) walk(x.legs); } })(d.orders);
   $('orders').replaceChildren(flat.length ? table(['Ticker', 'Sida', 'Typ', 'Antal', 'Pris', 'Status', ''],
     flat.map(o => ({ cells: [{ v: o.symbol }, { v: o.side }, { v: o.type }, { v: o.qty }, { v: o.limit_price || o.stop_price || '–' }, { v: o.status },
       { v: h('button', { onclick: async () => { if (await call(window.api.cancel(o.id))) { msg('Order avbruten'); refreshAccount(); } } }, 'Avbryt') }] }))) : h('p', {}, 'Inga öppna order.'));
 }
 $('refresh').addEventListener('click', refreshAccount);
+// Live: enbart konto och positioner hämtas (inte order), så att avbryt-knappar inte byts ut mitt i ett klick.
+setInterval(async () => {
+  if (!keysOk || kontoBusy || document.hidden || $('konto').hidden) return;
+  kontoBusy = true;
+  try { const r = await window.api.positions(); if (r.ok) { renderCards(r.data.account); renderPositions(r.data.positions); } }
+  finally { kontoBusy = false; }
+}, 5000);
 
 // Scanner
 $('runscan').addEventListener('click', async () => {

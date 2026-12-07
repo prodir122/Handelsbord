@@ -1,5 +1,5 @@
 {
-  "version": "0.3.2",
+  "version": "0.3.3",
   "files": [
     {
       "path": "README.md",
@@ -15,7 +15,7 @@
     },
     {
       "path": "lib/api.js",
-      "sha256": "090f7884cc8916fa731777852c1b67a7046fab7050236172af1d35d3a130a62a"
+      "sha256": "c5a4bc1471c419a527cdd264ee5d86e3e8ae11341152d19174678c81706616ad"
     },
     {
       "path": "lib/edgar.js",
@@ -55,15 +55,15 @@
     },
     {
       "path": "package.json",
-      "sha256": "cac1ebfcdad7cda1dfd617719988b132178b438ba507c1dade83184e54e0cf76"
+      "sha256": "0039792522e3d9279b5b6e35b531fdcaec43be00dd7d5e47338c582c6aa6a471"
     },
     {
       "path": "renderer/api.js",
-      "sha256": "6e63d2b8ad56b9f737a02e5f1f19ed4d0568bb01956fe7498cee7420536fec6a"
+      "sha256": "5a36e783be5d45152e5a60959c46b18126065e0f130a729ecfabfbd782614f10"
     },
     {
       "path": "renderer/app.js",
-      "sha256": "9a3a4404ae3dfb574ff894e7d5be04d13ece0d04c8cf1cd4732bdae1e5e82169"
+      "sha256": "8c316c9c6a2b1cc2aea31c8383c210e698177f8bd12f5579d394ad359f81a6c0"
     },
     {
       "path": "renderer/index.html",
