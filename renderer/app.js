@@ -97,6 +97,26 @@ $('runscan').addEventListener('click', async () => {
     }));
 });
 
+// Rörelser
+async function loadMovers(refresh) {
+  $('m-status').textContent = 'Hämtar… första gången tar det några minuter.';
+  const btn = refresh ? $('m-refresh') : $('m-go');
+  const d = await call(window.api.movers({ period: $('m-period').value, minPrice: $('m-price').value, minDollarVolM: $('m-vol').value, refresh: !!refresh }), btn);
+  if (!d) { $('m-status').textContent = ''; return; }
+  const p = $('m-period').value;
+  $('m-status').textContent = `${d.count} aktier klarar filtren (av ${d.scanned}). Data från ${new Date(d.cachedAt).toLocaleTimeString('sv-SE')}.`;
+  const sign = v => (v >= 0 ? '+' : '') + (v * 100).toFixed(1).replace('.', ',') + ' %';
+  const mk = rows => table(['Ticker', 'Pris', 'Förändring', 'Dygn', 'Vecka', 'Månad', 'Omsättning/dag'], rows.map(s => ({ s, cells: [
+    { v: s.symbol }, { v: money(s.price) }, { v: sign(s[p]), cls: s[p] >= 0 ? 'pos' : 'neg' },
+    ...['dag', 'vecka', 'manad'].map(k => ({ v: s[k] == null ? '–' : sign(s[k]), cls: s[k] >= 0 ? 'pos' : 'neg' })),
+    { v: '$' + (s.dollarVol / 1e6).toFixed(1).replace('.', ',') + ' M' }] })),
+    row => { $('p-sym').value = row.s.symbol; $('p-entry').value = row.s.price.toFixed(2); $('p-stop').value = ''; $('p-target').value = ''; showTab('plan'); msg('Fyll i stop och mål, eller använd AI-förslag för ' + row.s.symbol + '.'); });
+  $('m-up').replaceChildren(mk(d.gainers)); $('m-down').replaceChildren(mk(d.losers));
+}
+$('m-go').addEventListener('click', () => loadMovers(false));
+$('m-refresh').addEventListener('click', () => loadMovers(true));
+$('m-period').addEventListener('change', () => { if ($('m-up').firstChild) loadMovers(false); });
+
 // AI-förslag
 $('runai').addEventListener('click', async () => {
   $('aistatus').textContent = 'Skannar och simulerar… tar några minuter.';

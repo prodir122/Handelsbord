@@ -133,3 +133,18 @@ assert.strictEqual(analyze('LOW', flat.map(b => ({ ...b, c: 2, h: 2.1, l: 1.9 })
   await assert.rejects(al.snapshot('NOPE'), /Hittade inget pris/);
   console.log('Snapshot-test OK');
 })();
+
+// Rörelser
+(() => {
+  const mv = require('../lib/movers');
+  const mk = (start, step, n = 70, v = 2e6) => Array.from({ length: n }, (_, i) => ({ c: start + step * i, v }));
+  const list = [mv.stats('UP', mk(10, 0.5)), mv.stats('DOWN', mk(60, -0.5)), mv.stats('FLAT', mk(20, 0)), mv.stats('PENNY', mk(1, 0.01)), mv.stats('KORT', mk(10, 1, 10)), mv.stats('ILLIK', mk(30, 0.5, 70, 100))].filter(Boolean);
+  assert.strictEqual(list.length, 5, 'för kort historik ska ge null');
+  const r = mv.rank(list, { period: 'vecka', minPrice: 5, minDollarVol: 5e6 });
+  assert.strictEqual(r.gainers[0].symbol, 'UP'); assert.strictEqual(r.losers[0].symbol, 'DOWN');
+  const sy = r.gainers.concat(r.losers).map(x => x.symbol);
+  assert.ok(!sy.includes('PENNY') && !sy.includes('ILLIK'), 'pris- och omsättningsfilter');
+  const up = list[0]; assert.ok(Math.abs(up.vecka - (up.price / (up.price - 2.5) - 1)) < 1e-9);
+  assert.throws(() => mv.rank(list, { period: 'x' }));
+  console.log('Rörelsetest OK');
+})();

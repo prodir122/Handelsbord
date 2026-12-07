@@ -13,6 +13,7 @@
   <nav id="tabs">
     <button data-tab="konto" class="on">Konto</button>
     <button data-tab="scanner">Scanner</button>
+    <button data-tab="rorelser">Rörelser</button>
     <button data-tab="ai">AI-förslag</button>
     <button data-tab="plan">Planera &amp; testa</button>
     <button data-tab="investerare">Investerare</button>
@@ -31,6 +32,19 @@
     <p>Letar efter breakouts (ny 20-dagarshögsta på hög volym) och översålda studsar (RSI under 30) bland USA-aktier. Klicka en rad för att skicka den till planeringen.</p>
     <button id="runscan">Skanna marknaden</button> <span id="scanstatus"></span>
     <div id="scanres"></div>
+  </section>
+
+  <section id="rorelser" hidden>
+    <p>Aktierna som gått mest upp och ner över olika tidsperioder (handelsdagar, USA-aktier). Första hämtningen tar några minuter, sedan går det snabbt att byta period och filter i 15 minuter.</p>
+    <div class="grid">
+      <label>Period <select id="m-period"><option value="dag">Dygn (1 dag)</option><option value="vecka">Vecka (5 dagar)</option><option value="manad">Månad (21 dagar)</option><option value="kvartal">3 månader (63 dagar)</option></select></label>
+      <label>Lägsta pris ($) <input id="m-price" type="number" step="1" min="0" value="5"></label>
+      <label>Lägsta omsättning (miljoner $/dag) <input id="m-vol" type="number" step="1" min="0" value="5"></label>
+    </div>
+    <button id="m-go">Visa</button> <button id="m-refresh">Hämta ny data</button> <span id="m-status"></span>
+    <div class="warn">Stora rörelser betyder inte att aktien fortsätter åt samma håll. Ofta har nyheten redan prissatts, och filtren på pris och omsättning håller bort de minsta och mest riskfyllda bolagen. Klicka på en rad för att planera en affär.</div>
+    <h3>Störst uppgång</h3><div id="m-up"></div>
+    <h3>Störst nedgång</h3><div id="m-down"></div>
   </section>
 
   <section id="ai" hidden>

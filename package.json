@@ -1,6 +1,6 @@
 {
   "name": "handelsbord",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Handelsbord - paper trading i webbläsaren",
   "main": "server.js",
   "scripts": { "start": "node server.js", "test": "node test/run.js", "manifest": "node scripts/make-manifest.js" }
