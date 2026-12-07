@@ -1,0 +1,93 @@
+{
+  "version": "0.3.0",
+  "files": [
+    {
+      "path": "README.md",
+      "sha256": "bea440f1e1eef211e9cdfbc6415196f77fac2fa662943b5c71939fcfd62aefe8"
+    },
+    {
+      "path": "config.json",
+      "sha256": "0c8ff9bdd2957ce1d9c33d4e903f9b2def615f2a75cd623069ddec816125c209"
+    },
+    {
+      "path": "lib/alpaca.js",
+      "sha256": "f31da4a3d28cc1e90f1238c09d75081634916832e5bac08f6f3a018dddfb1aff"
+    },
+    {
+      "path": "lib/api.js",
+      "sha256": "8fccd826c2906c28bf0596f6eac764b813f5b0d9b40a036e4b7ce537031508c6"
+    },
+    {
+      "path": "lib/edgar.js",
+      "sha256": "336d1e3515ba853160bdf64adb09429eebcfa5ea560e2cccdac97d723a6f1166"
+    },
+    {
+      "path": "lib/ideas.js",
+      "sha256": "14a2e8caecb0e5f2b650bdda8def58f8558399e57c762e6540e1cef2edea8646"
+    },
+    {
+      "path": "lib/indicators.js",
+      "sha256": "09f767d638b8e26b30cfb1ae619d7c5f1182163d08538d8dadb3bbabef45f9ae"
+    },
+    {
+      "path": "lib/plan.js",
+      "sha256": "7728a143e22e0b759698d1e1422fa5b60137929dd4e51f9ee719de809e42ed4a"
+    },
+    {
+      "path": "lib/scanner.js",
+      "sha256": "5ae8b1489d135c33f0cd1d5a7886cd3b92f5ad045ffdafd49d4e05570f0cab49"
+    },
+    {
+      "path": "lib/settings.js",
+      "sha256": "6c3e4d6835bd216f29f2dfda24b83f8e1e902d25e3e6d79503ef058648a0b1e6"
+    },
+    {
+      "path": "lib/timemachine.js",
+      "sha256": "642a5c2c59064cce66d0262bb2b44d3adb6193797ca9d99892ebcd93afd29e3f"
+    },
+    {
+      "path": "lib/updater.js",
+      "sha256": "4f4a47a0c05f174280abf71db7b13372fbd0bed3714e4f24450c87ff1b6d3616"
+    },
+    {
+      "path": "package.json",
+      "sha256": "08fad8db539ce02cb056326cdd790f28fde3eb8574ae9617637f6b7af1a6f54f"
+    },
+    {
+      "path": "renderer/api.js",
+      "sha256": "66a7202509e9aedb4b8db261d6cb444a693eb3196c7804586d68b612b2d3f4ce"
+    },
+    {
+      "path": "renderer/app.js",
+      "sha256": "539367943bbf5798b6563bbd15b1d348ad53f37e498d523b41db60c5def757fb"
+    },
+    {
+      "path": "renderer/index.html",
+      "sha256": "3b2853e173fc91f98df9666a3c5f9cc51ae91d98218420fda031a447b9dfc07a"
+    },
+    {
+      "path": "renderer/style.css",
+      "sha256": "5be795a8a083e6a7a4ba4c88872725e6f774c5eed7586d9ff72a1c4252241b68"
+    },
+    {
+      "path": "scripts/make-manifest.js",
+      "sha256": "828076ecc15f4ef534a4ce8c48639c4b5d47bec119690c946fa3b07ab0b18dbf"
+    },
+    {
+      "path": "server.js",
+      "sha256": "0f95e4c0ba4850606d6127b2c8f905f8d5a722f3292e2d5c8ddd8e1673ce8056"
+    },
+    {
+      "path": "start.bat",
+      "sha256": "a8d68023cf22af172763448e67074f6b629c06d36c8d928c597904e36801fe7f"
+    },
+    {
+      "path": "start.sh",
+      "sha256": "cdf22f8d883734e8d6882b02d44d4624fd2bbb501ca16d5fd6ab5afd653d3285"
+    },
+    {
+      "path": "test/run.js",
+      "sha256": "452b01dcb4fc7cb2e8e15dd8927767c37a711a27c90ccc06ea9c5f8c9f661d28"
+    }
+  ]
+}

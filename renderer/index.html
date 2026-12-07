@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; script-src 'self'">
+<title>Handelsbord</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Handelsbord</h1>
+  <span class="badge">PAPER – låtsaspengar</span>
+  <nav id="tabs">
+    <button data-tab="konto" class="on">Konto</button>
+    <button data-tab="scanner">Scanner</button>
+    <button data-tab="ai">AI-förslag</button>
+    <button data-tab="plan">Planera &amp; testa</button>
+    <button data-tab="investerare">Investerare</button>
+    <button data-tab="installningar">Inställningar</button>
+  </nav>
+</header>
+<main>
+  <section id="konto">
+    <button id="refresh">Uppdatera</button>
+    <div id="acct" class="cards"></div>
+    <h3>Öppna positioner</h3><div id="positions"></div>
+    <h3>Öppna order</h3><div id="orders"></div>
+  </section>
+
+  <section id="scanner" hidden>
+    <p>Letar efter breakouts (ny 20-dagarshögsta på hög volym) och översålda studsar (RSI under 30) bland USA-aktier. Klicka en rad för att skicka den till planeringen.</p>
+    <button id="runscan">Skanna marknaden</button> <span id="scanstatus"></span>
+    <div id="scanres"></div>
+  </section>
+
+  <section id="ai" hidden>
+    <p>Appen provar 16 kombinationer av stopp och mål på de mest intressanta aktierna i Time Machine-simuleringen, och visar dem som klarar din gräns för vinstchans.</p>
+    <div class="grid">
+      <label>Lägsta vinstchans (%) <input id="a-win" type="number" step="1" min="1" max="99" value="55"></label>
+      <label>Antal aktier att analysera <input id="a-count" type="number" step="1" min="3" max="30" value="12"></label>
+      <label>Kräv positivt förväntat värde <input id="a-ev" type="checkbox"></label>
+    </div>
+    <button id="runai">Hitta förslag</button> <span id="aistatus"></span>
+    <div class="warn">Hög vinstchans är lätt att få: ett nära mål och ett långt stopp vinner ofta men förlorar stort när det väl går fel. Titta därför alltid på kolumnen <b>Förväntat (R)</b>. Simuleringen bygger på historiska rörelser och hittar inga garanterade vinnare.</div>
+    <div id="aires"></div>
+  </section>
+
+  <section id="plan" hidden>
+    <div class="grid">
+      <label>Ticker <input id="p-sym" placeholder="TSLA"></label>
+      <label>Entry <input id="p-entry" type="number" step="0.01"></label>
+      <label>Stop <input id="p-stop" type="number" step="0.01"></label>
+      <label>Mål <input id="p-target" type="number" step="0.01"></label>
+      <label>Risk (% av portföljen) <input id="p-risk" type="number" step="0.1" min="0.1" max="2" value="1"></label>
+    </div>
+    <div class="row">
+      <button id="calc">Beräkna plan</button>
+      <button id="tm">Kör Time Machine (10 000 repriser)</button>
+      <button id="buy" class="danger">Lägg paper-order…</button>
+    </div>
+    <div id="planout"></div>
+    <canvas id="chart" width="900" height="360" hidden></canvas>
+    <div id="tmout"></div>
+  </section>
+
+  <section id="investerare" hidden>
+    <p>Köp och sälj hos kända fonder enligt de två senaste 13F-rapporterna till SEC. <b>Datan är försenad</b>: rapporteras kvartalsvis, upp till 45 dagar efter kvartalets slut.</p>
+    <select id="fundsel"></select> <button id="loadfund">Hämta</button> <span id="fundstatus"></span>
+    <div id="fundres"></div>
+  </section>
+
+  <section id="installningar" hidden>
+    <p>Skapa ett gratis konto på alpaca.markets och ta fram <b>Paper Trading</b>-nycklar. Nycklarna sparas bara på din dator, i mappen .handelsbord i din användarmapp (som vanlig text, så dela aldrig den filen). Appen kan bara tala med paper-kontot, aldrig riktiga pengar.</p>
+    <div class="grid">
+      <label>API-nyckel <input id="s-key" autocomplete="off"></label>
+      <label>Hemlig nyckel <input id="s-secret" type="password" autocomplete="off"></label>
+      <label>E-post (krävs av SEC för 13F) <input id="s-email" type="email"></label>
+      <label>GitHub-förråd för uppdateringar (ägare/namn) <input id="s-repo" placeholder="t.ex. emma/handelsbord"></label>
+    </div>
+    <button id="save">Spara</button> <span id="savestatus"></span>
+    <h3>Uppdatering</h3>
+    <p>Version <b id="ver"></b>. Uppdateringen hämtar bara ändrade filer, kontrollerar dem med checksumma och startar om appen. Dina nycklar rörs inte.</p>
+    <button id="upcheck">Sök uppdatering</button> <button id="upapply" hidden>Installera uppdatering</button> <span id="upstatus"></span>
+  </section>
+  <div id="msg"></div>
+</main>
+<script src="api.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
