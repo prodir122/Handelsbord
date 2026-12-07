@@ -123,3 +123,13 @@ assert.strictEqual(analyze('LOW', flat.map(b => ({ ...b, c: 2, h: 2.1, l: 1.9 })
   await assert.rejects(updater.check({ repo: 'inte ett repo', root, fetchImpl: mkFetch({}, {}) }), /ägare\/namn/);
   console.log('Uppdaterartester OK');
 })().catch(e => { console.error('FEL (uppdaterare):', e.message); process.exit(1); });
+
+// Snapshot-parsning
+(async () => {
+  const f = async () => ({ ok: true, status: 200, headers: { get: () => null }, text: async () => JSON.stringify({ TSLA: { latestTrade: { p: 364.2, t: '2026-12-07T20:00:00Z' }, latestQuote: { bp: 364.1, ap: 364.3 }, prevDailyBar: { c: 360 } } }) });
+  const al = new Alpaca('k', 's', f); al.minGap = 0;
+  const s = await al.snapshot('TSLA');
+  assert.deepStrictEqual([s.price, s.bid, s.ask, s.prevClose], [364.2, 364.1, 364.3, 360]);
+  await assert.rejects(al.snapshot('NOPE'), /Hittade inget pris/);
+  console.log('Snapshot-test OK');
+})();

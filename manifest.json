@@ -1,5 +1,5 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.1",
   "files": [
     {
       "path": "README.md",
@@ -11,11 +11,11 @@
     },
     {
       "path": "lib/alpaca.js",
-      "sha256": "f31da4a3d28cc1e90f1238c09d75081634916832e5bac08f6f3a018dddfb1aff"
+      "sha256": "d82677de5d2b1ef6b436d539a84fcfc3d04274c343ed568e494d07eae26b6aba"
     },
     {
       "path": "lib/api.js",
-      "sha256": "8fccd826c2906c28bf0596f6eac764b813f5b0d9b40a036e4b7ce537031508c6"
+      "sha256": "6f34283a52168b4cd0b217c6d871a35aad38a77994ffd146e4c19e7259cc6668"
     },
     {
       "path": "lib/edgar.js",
@@ -51,19 +51,19 @@
     },
     {
       "path": "package.json",
-      "sha256": "08fad8db539ce02cb056326cdd790f28fde3eb8574ae9617637f6b7af1a6f54f"
+      "sha256": "07c1e8059541759d7aee35a3b718e9b667a6c62e11a985140284e07f28aab2a6"
     },
     {
       "path": "renderer/api.js",
-      "sha256": "66a7202509e9aedb4b8db261d6cb444a693eb3196c7804586d68b612b2d3f4ce"
+      "sha256": "bbaf3352d4284fe7165113978bea650a2ed6219aa384ef42d55ab7e0efdd69f8"
     },
     {
       "path": "renderer/app.js",
-      "sha256": "539367943bbf5798b6563bbd15b1d348ad53f37e498d523b41db60c5def757fb"
+      "sha256": "c5943650f414f02a12221c4e0737613b6669cea346465e89a974ca0312184431"
     },
     {
       "path": "renderer/index.html",
-      "sha256": "3b2853e173fc91f98df9666a3c5f9cc51ae91d98218420fda031a447b9dfc07a"
+      "sha256": "6e3db056fa6537048fd9101f5df72efdfdfbbcbf5893beccc613fa41efeae5d8"
     },
     {
       "path": "renderer/style.css",
@@ -87,7 +87,7 @@
     },
     {
       "path": "test/run.js",
-      "sha256": "452b01dcb4fc7cb2e8e15dd8927767c37a711a27c90ccc06ea9c5f8c9f661d28"
+      "sha256": "58385dcecfb2ed1691c4c2cdb88d6ae2499cf80f73127971b4aac6fa7ae8b025"
     }
   ]
 }

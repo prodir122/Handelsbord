@@ -34,7 +34,34 @@ document.querySelectorAll('#tabs button').forEach(b => b.addEventListener('click
 function showTab(name) {
   document.querySelectorAll('main > section').forEach(s => (s.hidden = s.id !== name));
   document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === name));
+  if (name === 'plan') startLive(); else stopLive();
 }
+
+// Livepris i planeringen: uppdateras var tredje sekund medan fliken är öppen.
+let liveTimer = null, liveBusy = false, lastLive = null;
+function stopLive() { clearInterval(liveTimer); liveTimer = null; }
+function startLive() { stopLive(); pollLive(); liveTimer = setInterval(pollLive, 3000); }
+async function pollLive() {
+  const sym = $('p-sym').value.trim().toUpperCase();
+  if (liveBusy) return;
+  if (!/^[A-Z.]{1,6}$/.test(sym)) { $('live').replaceChildren(); return; }
+  liveBusy = true;
+  try {
+    const r = await window.api.price(sym);
+    if (!r.ok) { $('live').replaceChildren(h('div', { class: 'warn' }, r.error)); return; }
+    const d = r.data; lastLive = d;
+    const age = d.tradeTime ? Math.round((Date.now() - new Date(d.tradeTime).getTime()) / 1000) : null;
+    const stale = age === null || age > 20 * 60;
+    const entry = Number($('p-entry').value), stop = Number($('p-stop').value), target = Number($('p-target').value);
+    const dist = (v) => (v > 0 && d.price ? ((v / d.price - 1) * 100).toFixed(2).replace('.', ',') + ' %' : '–');
+    const cards = [['Senaste pris', d.price == null ? '–' : money(d.price)], ['Bud / utbud', (d.bid ? money(d.bid) : '–') + ' / ' + (d.ask ? money(d.ask) : '–')],
+      ['Mot entry', dist(entry)], ['Mot stop', dist(stop)], ['Mot mål', dist(target)]];
+    $('live').replaceChildren(...cards.map(([k, v]) => h('div', { class: 'card' }, k, h('b', {}, v))),
+      h('button', { onclick: () => { if (d.price) { $('p-entry').value = d.price.toFixed(2); calc(); } } }, 'Använd som entry'),
+      h('span', {}, stale ? ' Marknaden verkar stängd eller handeln är gles (priset är gammalt).' : ` Uppdaterat för ${age} s sedan (IEX-data).`));
+  } finally { liveBusy = false; }
+}
+$('p-sym').addEventListener('change', () => { if (liveTimer) pollLive(); });
 
 // Konto
 async function refreshAccount() {
@@ -127,7 +154,15 @@ $('buy').addEventListener('click', async () => {
   const p = await calc(); if (!p) return;
   const i = planInput();
   if (!i.symbol) return msg('Ange en ticker.', true);
-  const ok = confirm(`Lägga PAPER-order (låtsaspengar)?\n\nKöp ${p.qty} st ${i.symbol} till marknadspris\nStopp: ${i.stop}\nMål: ${i.target}\nStörsta förlust: ${money(p.maxLossActual)}`);
+  let warn = '';
+  try {
+    const lp = await window.api.price(i.symbol);
+    if (lp.ok && lp.data.price) {
+      const dev = (lp.data.price / Number(i.entry) - 1) * 100;
+      warn = `\nLivepris just nu: ${lp.data.price.toFixed(2)} $` + (Math.abs(dev) > 0.5 ? `\nOBS: ${dev.toFixed(1)} % från din entry. Ordern köper till marknadspris, så förlusten vid stopp kan bli större än planerat.` : '');
+    }
+  } catch {}
+  const ok = confirm(`Lägga PAPER-order (låtsaspengar)?${warn}\n\nKöp ${p.qty} st ${i.symbol} till marknadspris\nStopp: ${i.stop}\nMål: ${i.target}\nStörsta förlust: ${money(p.maxLossActual)}`);
   if (!ok) return;
   const o = await call(window.api.order(i), $('buy'));
   if (o) { msg(`Order lagd (${o.status}). Se fliken Konto.`); refreshAccount(); }

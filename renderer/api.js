@@ -6,7 +6,7 @@ const rpc = name => async arg => {
 };
 window.api = {
   getSettings: rpc('settings:get'), saveSettings: rpc('settings:save'),
-  account: rpc('account'), scan: rpc('scan'), ideas: rpc('ideas'), plan: rpc('plan'),
+  account: rpc('account'), scan: rpc('scan'), ideas: rpc('ideas'), price: rpc('price'), plan: rpc('plan'),
   timemachine: rpc('timemachine'), order: rpc('order'), cancel: rpc('cancel'),
   funds: rpc('funds'), investor: rpc('investor'),
   updateCheck: rpc('update:check'), updateApply: rpc('update:apply'),
